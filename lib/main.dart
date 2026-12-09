@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'services/api.dart';
 import 'pages/login_page.dart';
 import 'pages/home_page.dart';
+import 'theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Kasir Seduhwangi',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.brown),
+      theme: buildTheme(),
       home: token == '' ? const LoginPage() : const HomePage(),
     );
   }

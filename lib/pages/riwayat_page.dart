@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api.dart';
+import '../theme.dart';
 
 class RiwayatPage extends StatefulWidget {
   const RiwayatPage({super.key});
@@ -40,29 +41,62 @@ class _RiwayatPageState extends State<RiwayatPage> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: kCoklat));
     }
     if (data.isEmpty) {
-      return const Center(child: Text('Belum ada transaksi'));
+      return const KosongView(Icons.receipt_long_outlined, 'Belum ada transaksi');
     }
 
-    return ListView.builder(
-      itemCount: data.length,
-      itemBuilder: (context, i) {
-        var t = data[i];
-        String tanggal = DateTime.parse(t['created_at'])
-            .toLocal()
-            .toString()
-            .substring(0, 16);
+    return RefreshIndicator(
+      color: kCoklat,
+      onRefresh: ambilData,
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: data.length,
+        itemBuilder: (context, i) {
+          var t = data[i];
+          String tanggal = DateTime.parse(t['created_at'])
+              .toLocal()
+              .toString()
+              .substring(0, 16);
+          bool selesai = t['status'] == 'done';
 
-        return Card(
-          child: ListTile(
-            title: Text('#${t['id']} - ${rupiah(t['total_price'])}'),
-            subtitle: Text('$tanggal  ${t['cashier_name'] ?? ''}'),
-            trailing: Text('${t['status']}'),
-          ),
-        );
-      },
+          return Kartu(
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Color(0xFFF0E6CC),
+                  child: Icon(Icons.receipt_long, color: kCoklat),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('#${t['id']}  ${rupiah(t['total_price'])}',
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text(
+                          '$tanggal${t['cashier_name'] != null ? '  •  ${t['cashier_name']}' : ''}',
+                          style: const TextStyle(color: kAbu, fontSize: 13)),
+                    ],
+                  ),
+                ),
+                Lencana(
+                  selesai ? 'Selesai' : '${t['status']}',
+                  latar: selesai
+                      ? const Color(0xFFE3F4EA)
+                      : const Color(0xFFFFF0D6),
+                  warnaTeks: selesai
+                      ? const Color(0xFF2E7D4F)
+                      : const Color(0xFFB7791F),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

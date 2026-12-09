@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api.dart';
+import '../theme.dart';
 import 'home_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -16,6 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   final passwordController = TextEditingController();
   bool daftar = false;
   bool loading = false;
+  bool lihat = false;
 
   Future<void> kirim() async {
     setState(() {
@@ -71,43 +73,113 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const Icon(Icons.restaurant, size: 80, color: Colors.brown),
-              const Text('Kasir Seduhwangi', style: TextStyle(fontSize: 24)),
-              const SizedBox(height: 20),
-              if (daftar)
-                TextField(
-                  controller: namaController,
-                  decoration: const InputDecoration(labelText: 'Nama'),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Kepala berwarna dengan logo
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(24, 80, 24, 40),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [kCoklatGelap, kCoklat],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-              TextField(
-                controller: emailController,
-                decoration: const InputDecoration(labelText: 'Email'),
+                borderRadius:
+                    BorderRadius.vertical(bottom: Radius.circular(36)),
               ),
-              TextField(
-                controller: passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password'),
+              child: const Column(
+                children: [
+                  CircleAvatar(
+                    radius: 40,
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.local_cafe, size: 44, color: kCoklat),
+                  ),
+                  SizedBox(height: 16),
+                  Text('Seduhwangi',
+                      style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white)),
+                  SizedBox(height: 4),
+                  Text('Aplikasi Kasir',
+                      style: TextStyle(fontSize: 14, color: Color(0xFFEADFC0))),
+                ],
               ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: loading ? null : kirim,
-                child: Text(loading ? 'Loading...' : (daftar ? 'Daftar' : 'Login')),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(daftar ? 'Buat Akun' : 'Masuk',
+                      style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: kCoklatGelap)),
+                  const SizedBox(height: 16),
+                  if (daftar) ...[
+                    TextField(
+                      controller: namaController,
+                      decoration: inputDeco('Nama', Icons.person_outline),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  TextField(
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: inputDeco('Email', Icons.email_outlined),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: passwordController,
+                    obscureText: !lihat,
+                    decoration: inputDeco(
+                      'Password',
+                      Icons.lock_outline,
+                      IconButton(
+                        icon: Icon(
+                            lihat ? Icons.visibility_off : Icons.visibility),
+                        onPressed: () {
+                          setState(() {
+                            lihat = !lihat;
+                          });
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: loading ? null : kirim,
+                      child: loading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white))
+                          : Text(daftar ? 'Daftar' : 'Login',
+                              style: const TextStyle(fontSize: 16)),
+                    ),
+                  ),
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        setState(() {
+                          daftar = !daftar;
+                        });
+                      },
+                      child: Text(
+                          daftar ? 'Sudah punya akun? Login' : 'Belum punya akun? Daftar',
+                          style: const TextStyle(color: kCoklat)),
+                    ),
+                  ),
+                ],
               ),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    daftar = !daftar;
-                  });
-                },
-                child: Text(daftar ? 'Sudah punya akun' : 'Buat akun'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

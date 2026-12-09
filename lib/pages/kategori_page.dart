@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api.dart';
+import '../theme.dart';
 
 class KategoriPage extends StatefulWidget {
   const KategoriPage({super.key});
@@ -38,17 +39,20 @@ class _KategoriPageState extends State<KategoriPage> {
     bool? simpan = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(item == null ? 'Tambah Kategori' : 'Edit Kategori'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: namaController,
-              decoration: const InputDecoration(labelText: 'Nama'),
+              decoration: inputDeco('Nama', Icons.label_outline),
             ),
+            const SizedBox(height: 12),
             TextField(
               controller: deskripsiController,
-              decoration: const InputDecoration(labelText: 'Deskripsi'),
+              decoration: inputDeco('Deskripsi', Icons.notes),
             ),
           ],
         ),
@@ -87,6 +91,8 @@ class _KategoriPageState extends State<KategoriPage> {
     bool? yakin = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Hapus kategori ini?'),
         actions: [
           TextButton(
@@ -95,7 +101,8 @@ class _KategoriPageState extends State<KategoriPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hapus'),
+            child:
+                const Text('Hapus', style: TextStyle(color: Color(0xFFC0392B))),
           ),
         ],
       ),
@@ -114,25 +121,60 @@ class _KategoriPageState extends State<KategoriPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
+      backgroundColor: kKrem,
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: kCoklat,
+        foregroundColor: Colors.white,
         onPressed: () => form(null),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah Kategori'),
       ),
-      body: ListView.builder(
-        itemCount: kategori.length,
-        itemBuilder: (context, i) {
-          var k = kategori[i];
-          return ListTile(
-            title: Text(k['name']),
-            subtitle: Text(k['description'] ?? ''),
-            onTap: () => form(k),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete),
-              onPressed: () => hapus(k['id']),
+      body: kategori.isEmpty
+          ? const KosongView(Icons.category_outlined, 'Belum ada kategori')
+          : RefreshIndicator(
+              color: kCoklat,
+              onRefresh: ambilData,
+              child: ListView.builder(
+                padding: const EdgeInsets.only(top: 8, bottom: 90),
+                itemCount: kategori.length,
+                itemBuilder: (context, i) {
+                  var k = kategori[i];
+                  String desk = k['description'] ?? '';
+                  return Kartu(
+                    onTap: () => form(k),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: Color(0xFFF0E6CC),
+                          child: Icon(Icons.category, color: kCoklat),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(k['name'],
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600)),
+                              if (desk.isNotEmpty)
+                                Text(desk,
+                                    style: const TextStyle(
+                                        color: kAbu, fontSize: 13)),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline,
+                              color: Color(0xFFC0392B)),
+                          onPressed: () => hapus(k['id']),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          );
-        },
-      ),
     );
   }
 }

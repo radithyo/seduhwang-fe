@@ -45,31 +45,54 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Halo, $nama'),
+        toolbarHeight: 64,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Halo, $nama',
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(admin ? 'Admin' : 'Kasir',
+                style: const TextStyle(fontSize: 12, color: Color(0xFFEADFC0))),
+          ],
+        ),
         actions: [
-          IconButton(onPressed: logout, icon: const Icon(Icons.logout)),
+          IconButton(
+            tooltip: 'Keluar',
+            onPressed: logout,
+            icon: const Icon(Icons.logout),
+          ),
         ],
       ),
       body: halaman[index],
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: index,
-        onTap: (i) {
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
+        indicatorColor: const Color(0xFFEADFC0),
+        selectedIndex: index,
+        onDestinationSelected: (i) {
           setState(() {
             index = i;
           });
         },
-        items: [
-          const BottomNavigationBarItem(
-              icon: Icon(Icons.point_of_sale), label: 'Kasir'),
-          const BottomNavigationBarItem(
-              icon: Icon(Icons.receipt), label: 'Riwayat'),
+        destinations: [
+          const NavigationDestination(
+              icon: Icon(Icons.point_of_sale_outlined),
+              selectedIcon: Icon(Icons.point_of_sale),
+              label: 'Kasir'),
+          const NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Riwayat'),
           if (admin)
-            const BottomNavigationBarItem(
-                icon: Icon(Icons.fastfood), label: 'Menu'),
+            const NavigationDestination(
+                icon: Icon(Icons.local_cafe_outlined),
+                selectedIcon: Icon(Icons.local_cafe),
+                label: 'Menu'),
           if (admin)
-            const BottomNavigationBarItem(
-                icon: Icon(Icons.category), label: 'Kategori'),
+            const NavigationDestination(
+                icon: Icon(Icons.category_outlined),
+                selectedIcon: Icon(Icons.category),
+                label: 'Kategori'),
         ],
       ),
     );
